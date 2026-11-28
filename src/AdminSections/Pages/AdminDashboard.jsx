@@ -2,7 +2,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import Cards from '../Components/Cards';
 import SessionCard from '../Components/SessionCard';
 import { useNavigate } from 'react-router-dom';
-import SetViewAll from './SetViewAll';
 import api from '../../Utils/api';
 
 // Helper function to validate JWT structure & expiration
@@ -58,7 +57,6 @@ const AdminDashboard = () => {
     });
     const [loadingStats, setLoadingStats] = useState(true);
 
-    const [viewAll, setViewAll] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());
 
     const navigate = useNavigate();
@@ -196,12 +194,6 @@ const AdminDashboard = () => {
         return true;
     });
 
-    if (viewAll) {
-        return (
-            <SetViewAll sessions={sessions} currentTime={currentTime} />
-        );
-    }
-
     return (
         <div className="min-h-screen px-4 lg:px-8 pb-24 lg:pb-8 pt-3 max-w-7xl mx-auto">
 
@@ -287,7 +279,7 @@ const AdminDashboard = () => {
                     </span>
                 </div>
                 <button
-                    onClick={() => setViewAll(true)}
+                    onClick={() => navigate('/admin/viewall')}
                     className="flex items-center gap-1 text-[#0a643a] font-semibold text-xs cursor-pointer hover:underline"
                 >
                     View All History

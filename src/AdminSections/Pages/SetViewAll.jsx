@@ -1,14 +1,16 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AdminDashboard from './AdminDashboard';
 import api from '../../Utils/api';
 import BackButton from '../../Components/BackButton';
 
-const SetViewAll = ({ sessions: initialSessions = [], currentTime = new Date() }) => {
+const SetViewAll = ({ sessions: initialSessions, currentTime: propCurrentTime }) => {
     const navigate = useNavigate();
 
-    const [loadedSessions, setLoadedSessions] = useState(initialSessions);
-    const [loading, setLoading] = useState(initialSessions.length === 0);
+    const hasInitialSessions = Array.isArray(initialSessions) && initialSessions.length > 0;
+    const [loadedSessions, setLoadedSessions] = useState(() => (hasInitialSessions ? initialSessions : []));
+    const [loading, setLoading] = useState(!hasInitialSessions);
+    const [internalTime] = useState(() => new Date());
+    const currentTime = propCurrentTime || internalTime;
 
     // Search & Filter States
     const [searchQuery, setSearchQuery] = useState('');
@@ -18,20 +20,8 @@ const SetViewAll = ({ sessions: initialSessions = [], currentTime = new Date() }
     const [selectedLevel, setSelectedLevel] = useState('All Levels');
     const [activeStatusFilter, setActiveStatusFilter] = useState('All');
     const [viewMode, setViewMode] = useState('sessions'); // 'sessions' | 'departments' | 'courses'
-    const [backToDashboard, setBackToDashboard] = useState(false);
 
-    // ── FETCH SESSIONS ────────────────────────────────────────────────────────
-    useEffect(() => {
-        if (initialSessions.length > 0) {
-            setLoadedSessions(initialSessions);
-            setLoading(false);
-            return;
-        }
-
-        fetchSessions();
-    }, [initialSessions]);
-
-    const fetchSessions = async () => {
+    const fetchSessions = useCallback(async () => {
         setLoading(true);
         try {
             let res;
@@ -48,7 +38,18 @@ const SetViewAll = ({ sessions: initialSessions = [], currentTime = new Date() }
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    // ── FETCH SESSIONS ────────────────────────────────────────────────────────
+    useEffect(() => {
+        if (Array.isArray(initialSessions) && initialSessions.length > 0) {
+            setLoadedSessions(initialSessions);
+            setLoading(false);
+            return;
+        }
+
+        fetchSessions();
+    }, [initialSessions, fetchSessions]);
 
     const resetFilters = () => {
         setSelectedFaculty('All Faculties');
@@ -271,10 +272,6 @@ const SetViewAll = ({ sessions: initialSessions = [], currentTime = new Date() }
         link.click();
         document.body.removeChild(link);
     };
-
-    if (backToDashboard) {
-        return <AdminDashboard />;
-    }
 
     return (
         <div className="pb-16 pt-3 px-4 lg:px-8 max-w-7xl mx-auto min-h-screen">
