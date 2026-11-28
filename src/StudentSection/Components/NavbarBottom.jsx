@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 
 const NavbarBottom = () => {
     const [localActiveBtn, setLocalActiveBtn] = useState('dashboard')
-    const currentPath = window.location.pathname
+    const location = useLocation()
+    const currentPath = location.pathname
     const navigate = useNavigate()
-    // const
 
     const routeActiveMap = {
-        '/student-dashboard': 'dashboard',
-        '/attendance-history': 'history',
+        '/student/dashboard': 'dashboard',
+        '/student/history': 'history',
+        '/student/eligibility': 'eligibility',
+        '/student/enrol-courses': 'classes',
+        '/student/register-course': 'classes',
     }
 
     const activeBtn = routeActiveMap[currentPath] ?? localActiveBtn
@@ -28,6 +31,7 @@ const NavbarBottom = () => {
     }
     const classesBtn = () => {
         setLocalActiveBtn('classes')
+        navigate('/student/enrol-courses')
     }
     const iconStyle = {
         fontVariationSettings: '"FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24',

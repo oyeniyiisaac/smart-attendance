@@ -306,8 +306,8 @@ const CourseManagement = () => {
                                         onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
                                         className="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none focus:border-[#0a643a]"
                                     >
-                                        <option value="2025/2026 First Semester">First Semester</option>
-                                        <option value="2025/2026 Second Semester">Second Semester</option>
+                                        <option value="First Semester">First Semester</option>
+                                        <option value="Second Semester">Second Semester</option>
                                     </select>
                                 </div>
                             </div>

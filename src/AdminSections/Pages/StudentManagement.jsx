@@ -144,13 +144,13 @@ const StudentManagement = () => {
                         <tbody className="divide-y divide-gray-100 text-sm text-gray-700">
                             {loading ? (
                                 <tr>
-                                    <td colSpan="5" className="text-center py-12 text-gray-400 font-medium">
+                                    <td colSpan="7" className="text-center py-12 text-gray-400 font-medium">
                                         Loading student records...
                                     </td>
                                 </tr>
                             ) : students.length === 0 ? (
                                 <tr>
-                                    <td colSpan="5" className="text-center py-12 text-gray-400 font-medium">
+                                    <td colSpan="7" className="text-center py-12 text-gray-400 font-medium">
                                         No students found matching your query.
                                     </td>
                                 </tr>

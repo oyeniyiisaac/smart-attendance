@@ -101,8 +101,8 @@ export default function EnrolCourses() {
                             You have not submitted course registration for this semester.
                         </p>
                         <button
-                            onClick={() => navigate('/register-courses')}
-                            className="bg-[#0a643a] text-white px-6 py-2.5 rounded-xl text-xs font-bold"
+                            onClick={() => navigate('/student/register-course')}
+                            className="bg-[#0a643a] text-white px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
                         >
                             Register Courses Now
                         </button>
@@ -111,9 +111,8 @@ export default function EnrolCourses() {
                     /* Course Cards Grid */
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         {enrolledCourses.map((course) => {
-                            // Demo attendance calculation (or pull course.attendance if stored in DB)
-                            const attendance = course.attendance || 85;
-                            const isLowAttendance = attendance < 65;
+                            const attendance = course.attendance !== undefined ? course.attendance : 100;
+                            const isLowAttendance = attendance < 75;
 
                             return (
                                 <div

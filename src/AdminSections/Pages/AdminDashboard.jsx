@@ -174,7 +174,7 @@ const AdminDashboard = () => {
         setRevoking(true);
         setError('');
         try {
-            await api.post('/admin/revoke-invite', { token: invite.token });
+            await api.delete('/admin/invite', { data: { token: invite.token } });
             setInvite((prev) => prev ? { ...prev, revoked: true } : null);
         } catch (err) {
             const msg = err.response?.data?.message || 'Failed to revoke token.';

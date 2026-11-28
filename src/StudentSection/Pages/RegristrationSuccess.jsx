@@ -17,8 +17,8 @@ export default function RegistrationSuccess() {
                         It looks like you arrived at this page directly or refreshed the browser.
                     </p>
                     <button
-                        onClick={() => navigate('/dashboard')}
-                        className="bg-[#0a643a] text-white px-6 py-2.5 rounded-xl text-xs font-bold w-full"
+                        onClick={() => navigate('/student/dashboard')}
+                        className="bg-[#0a643a] text-white px-6 py-2.5 rounded-xl text-xs font-bold w-full cursor-pointer"
                     >
                         Go to Dashboard
                     </button>
@@ -151,7 +151,7 @@ export default function RegistrationSuccess() {
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row items-center gap-3 w-full mb-6">
                     <button
-                        onClick={() => navigate('/dashboard')}
+                        onClick={() => navigate('/student/dashboard')}
                         className="w-full sm:w-1/2 bg-[#0a643a] hover:bg-[#08522f] text-white py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
                     >
                         <span className="material-symbols-outlined text-base">dashboard</span>
@@ -159,11 +159,11 @@ export default function RegistrationSuccess() {
                     </button>
 
                     <button
-                        onClick={() => navigate('/schedule')}
+                        onClick={() => navigate('/student/enrol-courses')}
                         className="w-full sm:w-1/2 bg-white hover:bg-gray-50 text-[#0a643a] border border-[#0a643a] py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
                     >
-                        <span className="material-symbols-outlined text-base">calendar_today</span>
-                        View My Schedule
+                        <span className="material-symbols-outlined text-base">menu_book</span>
+                        View Enrolled Courses
                     </button>
                 </div>
 

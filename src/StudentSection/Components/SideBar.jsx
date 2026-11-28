@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import api from '../../Utils/api'
 import UserProfile from './UserProfile'
 
 const SideBar = () => {
     const [localActiveBtn, setLocalActiveBtn] = useState('dashboard')
-    const currentPath = window.location.pathname
+    const location = useLocation()
+    const currentPath = location.pathname
     const navigate = useNavigate()
     const [studentData, setStudentData] = useState({
         firstname: '',
@@ -16,35 +17,32 @@ const SideBar = () => {
         profilePicture: ''
     })
 
-    const token = localStorage.getItem('token')
-    const endpoint = import.meta.env.VITE_ENDPOINT
+    const token = localStorage.getItem('token') || localStorage.getItem('studentToken')
 
     useEffect(() => {
         if (!token) return
 
-        axios.get(endpoint, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-            },
-        })
-        .then((response) => {
-            if (response.status === 200 || response.status === 201) {
-                console.log('🔍 SideBar profile data from API:', response.data.result)
-                setStudentData(response.data.result)
-                localStorage.setItem('profilePicture', response.data.result.profilePicture)
-            }
-        })
-        .catch((err) => {
-            console.error("SideBar Profile error:", err)
-        })
-    }, [token, endpoint])
+        api.get('/dashboard')
+            .then((response) => {
+                if ((response.status === 200 || response.status === 201) && response.data?.result) {
+                    setStudentData(response.data.result)
+                    if (response.data.result.profilePicture) {
+                        localStorage.setItem('profilePicture', response.data.result.profilePicture)
+                    }
+                }
+            })
+            .catch((err) => {
+                console.error("SideBar Profile error:", err)
+            })
+    }, [token])
 
     const routeActiveMap = {
-        '/student-dashboard': 'dashboard',
-        '/attendance-history': 'history',
-        '/profile-settings': 'profile'
+        '/student/dashboard': 'dashboard',
+        '/student/history': 'history',
+        '/student/eligibility': 'eligibility',
+        '/student/enrol-courses': 'classes',
+        '/student/register-course': 'classes',
+        '/student/profile-settings': 'profile'
     }
 
     const activeBtn = routeActiveMap[currentPath] ?? localActiveBtn
@@ -63,6 +61,7 @@ const SideBar = () => {
     }
     const classesBtn = () => {
         setLocalActiveBtn('classes')
+        navigate('/student/enrol-courses')
     }
     const profileBtn = () => {
         setLocalActiveBtn('profile')
@@ -71,13 +70,11 @@ const SideBar = () => {
     const logoutBtn = () => {
         setLocalActiveBtn('logout')
         localStorage.removeItem('token')
+        localStorage.removeItem('studentToken')
         localStorage.removeItem('profilePicture')
         localStorage.removeItem('course')
         localStorage.removeItem('courseCode')
         localStorage.removeItem('courseName')
-        localStorage.removeItem('courseCode')
-        localStorage.removeItem('courseCode')
-        localStorage.removeItem('courseCode')
         navigate('/signin')
     }
     const iconStyle = {

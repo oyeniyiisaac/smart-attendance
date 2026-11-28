@@ -6,7 +6,7 @@ const Profile = ({ department, profileImg, profileName, studentId}) => {
         return localStorage.getItem('profilePicture') || fallbackProfileImg
     })
 
-    const displayProfileImg = profileImga
+    const displayProfileImg = profileImg || profileImga || fallbackProfileImg
 
     return (
         <>

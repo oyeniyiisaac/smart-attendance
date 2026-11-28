@@ -10,10 +10,11 @@ const AttendanceHistory = () => {
 
     // State for student attendance records
     const [records, setRecords] = useState([]);
+    const [allCourseCodes, setAllCourseCodes] = useState([]);
     const [totalPages, setTotalPages] = useState(0);
     const [loading, setLoading] = useState(true);
     const [selectedCourse, setSelectedCourse] = useState("");
-    const [selectedSemester, setSelectedSemester] = useState("Rain 2025/2026");
+    const [selectedSemester, setSelectedSemester] = useState("First Semester");
     const [page, setPage] = useState(1);
 
     const fetchStudentAttendance = useCallback(
@@ -32,9 +33,14 @@ const AttendanceHistory = () => {
                 );
 
                 if (response.data && response.data.records) {
-                    setRecords(response.data.records);
+                    const fetched = response.data.records;
+                    setRecords(fetched);
                     setTotalPages(response.data.totalPages);
                     setPage(response.data.page);
+                    setAllCourseCodes((prev) => {
+                        const codes = new Set([...prev, ...fetched.map((r) => r.courseCode).filter(Boolean)]);
+                        return Array.from(codes);
+                    });
                 } else if (Array.isArray(response.data)) {
                     setRecords(response.data);
                 }
@@ -52,10 +58,10 @@ const AttendanceHistory = () => {
         fetchStudentAttendance(1);
     }, [fetchStudentAttendance, selectedSemester]);
 
-    // Dynamically get unique courses from currently loaded records or full course list
-    const studentCourses = Array.from(
-        new Set(records.map((r) => r.courseCode)),
-    ).filter(Boolean);
+    // Dynamically get unique courses from loaded records and accumulated list
+    const studentCourses = allCourseCodes.length > 0
+        ? allCourseCodes
+        : Array.from(new Set(records.map((r) => r.courseCode))).filter(Boolean);
 
     // Dynamic calculations for loaded records
     const totalLectures = records.length;
@@ -122,10 +128,8 @@ const AttendanceHistory = () => {
                                             }}
                                             className="border-1 border-[#bfc9bf] outline-none rounded-md py-2 px-2 sm:px-3 text-sm sm:text-base w-full"
                                         >
-                                            <option value="Rain 2025/2026">Rain 2025/2026</option>
-                                            <option value="Harmattan 2025/2026">
-                                                Harmattan 2025/2026
-                                            </option>
+                                            <option value="First Semester">First Semester</option>
+                                            <option value="Second Semester">Second Semester</option>
                                         </select>
                                     </div>
                                 </div>

@@ -75,7 +75,7 @@ export default function AdminSettings() {
     const handleGenerateInvite = async () => {
         setGeneratingInvite(true);
         try {
-            const res = await api.post('/admin/generate-invite', { hours: inviteHours });
+            const res = await api.post(`/admin/invite?hours=${inviteHours}`, { hours: inviteHours });
             if (res.data && res.data.token) {
                 setGeneratedToken(res.data.token);
                 toast.success("Faculty invite token generated!");
