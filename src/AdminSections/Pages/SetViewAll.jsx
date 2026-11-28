@@ -1,14 +1,32 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../../Utils/api';
 import BackButton from '../../Components/BackButton';
 
+const getCachedSessions = (initialSessions, routeSessions) => {
+    if (Array.isArray(initialSessions) && initialSessions.length > 0) return initialSessions;
+    if (Array.isArray(routeSessions) && routeSessions.length > 0) return routeSessions;
+    try {
+        const cached = sessionStorage.getItem('adminSessionsCache');
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+    } catch {
+        // ignore storage errors
+    }
+    return [];
+};
+
 const SetViewAll = ({ sessions: initialSessions, currentTime: propCurrentTime }) => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const routeSessions = location.state?.sessions;
 
-    const hasInitialSessions = Array.isArray(initialSessions) && initialSessions.length > 0;
-    const [loadedSessions, setLoadedSessions] = useState(() => (hasInitialSessions ? initialSessions : []));
-    const [loading, setLoading] = useState(!hasInitialSessions);
+    const initialList = getCachedSessions(initialSessions, routeSessions);
+    const [loadedSessions, setLoadedSessions] = useState(initialList);
+    const [loading, setLoading] = useState(initialList.length === 0);
+    const [fetchError, setFetchError] = useState('');
     const [internalTime] = useState(() => new Date());
     const currentTime = propCurrentTime || internalTime;
 
@@ -21,26 +39,33 @@ const SetViewAll = ({ sessions: initialSessions, currentTime: propCurrentTime })
     const [activeStatusFilter, setActiveStatusFilter] = useState('All');
     const [viewMode, setViewMode] = useState('sessions'); // 'sessions' | 'departments' | 'courses'
 
-    const fetchSessions = useCallback(async () => {
-        setLoading(true);
+    const fetchSessions = useCallback(async (showSpinner = true) => {
+        if (showSpinner) setLoading(true);
+        setFetchError('');
         try {
-            let res;
-            try {
-                res = await api.get('/admin/sessions');
-            } catch {
-                res = await api.get('/admin/sessionall');
-            }
+            const res = await api.get('/admin/sessions', { timeout: 15000 });
             const data = res?.data?.sessions || res?.data?.data || res?.data || [];
-            setLoadedSessions(Array.isArray(data) ? data : []);
+            const validList = Array.isArray(data) ? data : [];
+            setLoadedSessions(validList);
+            try {
+                sessionStorage.setItem('adminSessionsCache', JSON.stringify(validList));
+            } catch {
+                // ignore storage errors
+            }
         } catch (err) {
             console.error("Failed to load sessions in SetViewAll:", err);
-            setLoadedSessions([]);
+            if (err.response?.status === 401 || err.response?.status === 403) {
+                localStorage.removeItem('adminToken');
+                navigate('/signin', { replace: true });
+                return;
+            }
+            setFetchError(err.response?.data?.message || 'Unable to reach server right now. Please click Refresh to try again.');
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [navigate]);
 
-    // ── FETCH SESSIONS ────────────────────────────────────────────────────────
+    // ── FETCH SESSIONS ON MOUNT ───────────────────────────────────────────────
     useEffect(() => {
         if (Array.isArray(initialSessions) && initialSessions.length > 0) {
             setLoadedSessions(initialSessions);
@@ -48,7 +73,10 @@ const SetViewAll = ({ sessions: initialSessions, currentTime: propCurrentTime })
             return;
         }
 
-        fetchSessions();
+        // If we already have cached sessions, refresh silently in background without blocking UI
+        const hasCached = loadedSessions.length > 0;
+        fetchSessions(!hasCached);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [initialSessions, fetchSessions]);
 
     const resetFilters = () => {
@@ -301,7 +329,7 @@ const SetViewAll = ({ sessions: initialSessions, currentTime: propCurrentTime })
                         </button>
                     )}
                     <button
-                        onClick={fetchSessions}
+                        onClick={() => fetchSessions(true)}
                         className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
                     >
                         <span className="material-symbols-outlined text-base">refresh</span>
@@ -498,6 +526,20 @@ const SetViewAll = ({ sessions: initialSessions, currentTime: propCurrentTime })
             </div>
 
             {/* ── CONTENT VIEWS ─────────────────────────────────────────────── */}
+            {fetchError && (
+                <div className="mb-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                        <span className="material-symbols-outlined text-base text-amber-600">warning</span>
+                        <span>{fetchError}</span>
+                    </div>
+                    <button
+                        onClick={() => fetchSessions(true)}
+                        className="px-3 py-1.5 bg-[#0a643a] text-white rounded-xl text-xs font-bold cursor-pointer shrink-0"
+                    >
+                        Retry Now
+                    </button>
+                </div>
+            )}
             {loading ? (
                 <div className="py-16 text-center text-sm text-slate-500 font-medium animate-pulse">
                     Loading university attendance logs...

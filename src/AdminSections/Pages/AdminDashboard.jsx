@@ -90,11 +90,16 @@ const AdminDashboard = () => {
         }
 
         setLoadingSessions(true);
-        api.get('/admin/sessions')
-            .catch(() => api.get('/admin/sessionall'))
+        api.get('/admin/sessions', { timeout: 15000 })
             .then((res) => {
                 const data = res.data.sessions || res.data.data || res.data || [];
-                setSessions(Array.isArray(data) ? data : []);
+                const validList = Array.isArray(data) ? data : [];
+                setSessions(validList);
+                try {
+                    sessionStorage.setItem('adminSessionsCache', JSON.stringify(validList));
+                } catch {
+                    // ignore storage errors
+                }
             })
             .catch((err) => {
                 console.error("Failed to fetch sessions:", err);
@@ -279,7 +284,7 @@ const AdminDashboard = () => {
                     </span>
                 </div>
                 <button
-                    onClick={() => navigate('/admin/viewall')}
+                    onClick={() => navigate('/admin/viewall', { state: { sessions } })}
                     className="flex items-center gap-1 text-[#0a643a] font-semibold text-xs cursor-pointer hover:underline"
                 >
                     View All History
